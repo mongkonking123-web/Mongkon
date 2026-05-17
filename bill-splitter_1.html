@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>แบ่งบิล</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #22263a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f2ff;
+  --text2: #8b8fa8;
+  --text3: #555970;
+  --accent: #6c8eff;
+  --accent-dim: rgba(108,142,255,0.15);
+  --green: #4ecb7d;
+  --green-dim: rgba(78,203,125,0.15);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.15);
+  --red: #ff5c6a;
+  --red-dim: rgba(255,92,106,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font: 'Noto Sans Thai', 'Prompt', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+
+/* ---- TOP BAR ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-title { font-family: 'Prompt', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+.topbar-title span { color: var(--accent); }
+.topbar-reset { font-size: 13px; color: var(--text2); background: var(--surface2); border: 1px solid var(--border2); border-radius: 20px; padding: 5px 14px; cursor: pointer; }
+.topbar-reset:active { opacity: 0.7; }
+
+/* ---- TABS ---- */
+.tabs {
+  display: flex; gap: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+}
+.tab {
+  flex: 1; text-align: center; padding: 13px 0 11px;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---- CONTENT ---- */
+.content { flex: 1; overflow-y: auto; padding: 20px 16px 100px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ---- SECTION ---- */
+.section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 10px; margin-top: 22px;
+}
+.section-label:first-child { margin-top: 0; }
+
+/* ---- CARD ---- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+/* ---- FRIEND LIST ---- */
+.friend-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.friend-row:last-child { border-bottom: none; }
+.friend-avatar-name { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.friend-name { font-size: 15px; font-weight: 500; }
+.friend-total { font-size: 13px; color: var(--text2); }
+.remove-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--red-dim); border: none;
+  color: var(--red); font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.remove-btn:active { opacity: 0.6; }
+
+/* ---- ADD FRIEND ---- */
+.add-row { display: flex; gap: 10px; padding: 12px 16px; align-items: center; }
+.add-row input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+  font-size: 15px; padding: 11px 14px; outline: none;
+}
+.add-row input::placeholder { color: var(--text3); }
+.add-row input:focus { border-color: var(--accent); }
+.add-btn {
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
+  background: var(--accent); border: none; color: white;
+  font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.add-btn:active { opacity: 0.8; transform: scale(0.96); }
+
+/* ---- MENU ITEMS ---- */
+.menu-item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.menu-item-top {
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr 90px 52px 36px;
+  gap: 8px; align-items: center;
+}
+.menu-input {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+  font-size: 14px; padding: 10px 12px; outline: none; width: 100%;
+}
+.menu-input::placeholder { color: var(--text3); }
+.menu-input:focus { border-color: var(--accent); }
+.menu-input.price { text-align: right; }
+.menu-input.qty { text-align: center; }
+.menu-del {
+  width: 36px; height: 40px; border: none;
+  background: var(--red-dim); border-radius: var(--radius-sm);
+  color: var(--red); font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.menu-del:active { opacity: 0.6; }
+
+/* Eater section inside menu card */
+.menu-eaters-section { padding: 0 14px 12px; }
+.eaters-label { font-size: 11px; color: var(--text3); margin-bottom: 7px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+.eater-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.eater-chip {
+  padding: 6px 13px; border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text2);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all 0.15s;
+}
+.eater-chip.selected { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.eater-chip.all-chip.selected { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.eater-chip:active { transform: scale(0.95); }
+
+/* Selected eater tags shown in name row */
+.name-with-tags { display: flex; flex-direction: column; gap: 4px; }
+.mini-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+.mini-tag {
+  font-size: 10px; font-weight: 600; padding: 2px 7px;
+  border-radius: 20px; letter-spacing: 0.02em;
+}
+
+/* Add menu button */
+.add-menu-btn {
+  width: 100%; padding: 14px;
+  background: var(--surface); border: 1px dashed var(--border2);
+  border-radius: var(--radius); color: var(--text2);
+  font-family: var(--font); font-size: 15px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.add-menu-btn:active { background: var(--surface2); }
+
+/* ---- SETTINGS ---- */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 15px; }
+.setting-right { display: flex; align-items: center; gap: 8px; }
+.setting-input {
+  width: 70px; background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); color: var(--text); font-family: var(--font);
+  font-size: 15px; padding: 8px 10px; text-align: right; outline: none;
+}
+.setting-input:focus { border-color: var(--accent); }
+.setting-unit { font-size: 14px; color: var(--text2); width: 24px; }
+
+/* ---- CALCULATE BUTTON ---- */
+.calc-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  padding: 12px 16px 28px;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  z-index: 50;
+}
+.calc-btn {
+  width: 100%; padding: 16px;
+  background: var(--accent); border: none; border-radius: var(--radius);
+  color: white; font-family: var(--font); font-size: 16px; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.02em;
+}
+.calc-btn:active { opacity: 0.85; transform: scale(0.99); }
+
+/* ---- RESULT PAGE ---- */
+.total-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.total-label { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.total-amount { font-family: 'Prompt', sans-serif; font-size: 42px; font-weight: 700; color: var(--text); letter-spacing: -1px; }
+.total-amount span { font-size: 24px; color: var(--text2); }
+.total-meta { display: flex; justify-content: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+.total-meta-item { font-size: 12px; color: var(--text3); background: var(--surface2); padding: 4px 12px; border-radius: 20px; }
+
+.person-result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.person-result-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.person-result-left { display: flex; align-items: center; gap: 12px; }
+.person-result-amount { font-family: 'Prompt', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+.person-result-items { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.chevron { font-size: 12px; color: var(--text3); transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+.person-menu-breakdown { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+.breakdown-item { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.breakdown-item:last-child { border-bottom: none; }
+.breakdown-name { font-size: 14px; color: var(--text2); }
+.breakdown-amt { font-size: 14px; font-weight: 600; color: var(--text); }
+
+/* ---- EMPTY ---- */
+.empty { text-align: center; padding: 48px 20px; color: var(--text3); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-text { font-size: 15px; line-height: 1.6; }
+
+/* ---- BADGE ---- */
+.badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; background: var(--accent-dim); color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">แบ่ง<span>บิล</span> 🍻</div>
+  <button class="topbar-reset" onclick="resetAll()">เริ่มใหม่</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('friends')">👥 เพื่อน</div>
+  <div class="tab" onclick="switchTab('menu')">🍽 เมนู</div>
+  <div class="tab" onclick="switchTab('settings')">⚙️ ค่าบริการ</div>
+  <div class="tab" onclick="switchTab('result')">💰 สรุป</div>
+</div>
+
+<div class="content">
+
+  <!-- FRIENDS TAB -->
+  <div class="page active" id="page-friends">
+    <div class="section-label">รายชื่อเพื่อนในกลุ่ม</div>
+    <div class="card">
+      <div id="friendsList"></div>
+      <div class="add-row">
+        <input type="text" id="friendInput" placeholder="ชื่อเพื่อน..." maxlength="20" />
+        <button class="add-btn" onclick="addFriend()">+</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:8px;font-size:13px;color:var(--text3)">เพิ่มเพื่อนก่อน แล้วไปแท็บ เมนู 👉</div>
+  </div>
+
+  <!-- MENU TAB -->
+  <div class="page" id="page-menu">
+    <div class="section-label">รายการอาหาร / เครื่องดื่ม</div>
+    <div id="menuList"></div>
+    <button class="add-menu-btn" onclick="addItem()">+ เพิ่มรายการ</button>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="page" id="page-settings">
+    <div class="section-label">ค่าบริการและภาษี</div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="setting-label">Service Charge</div>
+        <div class="setting-right">
+          <input type="number" class="setting-input" id="serviceCharge" value="10" min="0" max="100" />
+          <div class="setting-unit">%</div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">VAT</div>
+        <div class="setting-right">
+          <input type="number" class="setting-input" id="vatPct" value="7" min="0" max="100" />
+          <div class="setting-unit">%</div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">ส่วนลด</div>
+        <div class="setting-right">
+          <input type="number" class="setting-input" id="discount" value="0" min="0" />
+          <div class="setting-unit">฿</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:8px;font-size:13px;color:var(--text3)">ปรับตามบิลจริง แล้วกด คำนวณ 👇</div>
+  </div>
+
+  <!-- RESULT TAB -->
+  <div class="page" id="page-result">
+    <div id="resultContent">
+      <div class="empty">
+        <div class="empty-icon">🧾</div>
+        <div class="empty-text">กดปุ่ม "คำนวณ" เพื่อดูสรุปค่าใช้จ่าย</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FIXED BOTTOM BUTTON -->
+<div class="calc-bar">
+  <button class="calc-btn" onclick="calculate()">คำนวณ 💸</button>
+</div>
+
+<script>
+let friends = [];
+let items = [];
+let itemId = 0;
+
+const COLORS = [
+  {bg:'rgba(108,142,255,0.18)',txt:'#6c8eff'},
+  {bg:'rgba(78,203,125,0.18)',txt:'#4ecb7d'},
+  {bg:'rgba(245,166,35,0.18)',txt:'#f5a623'},
+  {bg:'rgba(255,92,106,0.18)',txt:'#ff5c6a'},
+  {bg:'rgba(167,139,250,0.18)',txt:'#a78bfa'},
+  {bg:'rgba(34,211,238,0.18)',txt:'#22d3ee'},
+];
+function fc(name) { const i = friends.indexOf(name); return COLORS[(i<0?0:i) % COLORS.length]; }
+function esc(s) { return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+// TAB SWITCHING
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const tabs = ['friends','menu','settings','result'];
+  document.querySelectorAll('.tab')[tabs.indexOf(tab)].classList.add('active');
+  document.getElementById('page-'+tab).classList.add('active');
+}
+
+// FRIENDS
+function addFriend() {
+  const inp = document.getElementById('friendInput');
+  const name = inp.value.trim();
+  if (!name || friends.includes(name)) { inp.value=''; return; }
+  friends.push(name);
+  inp.value = '';
+  renderFriends(); renderMenu();
+}
+document.getElementById('friendInput').addEventListener('keydown', e => { if(e.key==='Enter') addFriend(); });
+
+function removeFriend(name) {
+  friends = friends.filter(f=>f!==name);
+  items.forEach(it => { it.eaters = it.eaters.filter(e=>e!==name); });
+  renderFriends(); renderMenu();
+}
+
+function renderFriends() {
+  const el = document.getElementById('friendsList');
+  if (!friends.length) {
+    el.innerHTML = '<div style="padding:20px 16px;text-align:center;color:var(--text3);font-size:14px">ยังไม่มีเพื่อน เพิ่มด้านล่างได้เลย</div>';
+    return;
+  }
+  el.innerHTML = friends.map((f,i) => {
+    const c = COLORS[i % COLORS.length];
+    return `<div class="friend-row">
+      <div class="friend-avatar-name">
+        <div class="avatar" style="background:${c.bg};color:${c.txt}">${f.slice(0,2).toUpperCase()}</div>
+        <div class="friend-name">${f}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFriend('${esc(f)}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+// MENU ITEMS
+function addItem() {
+  const id = ++itemId;
+  items.push({id, name:'', price:'', qty:1, eaters:[]});
+  renderMenu();
+  setTimeout(()=>{ const e=document.getElementById('iname-'+id); if(e) e.focus(); },80);
+}
+
+function removeItem(id) { items=items.filter(i=>i.id!==id); renderMenu(); }
+
+function syncField(id, field, val) {
+  const it = items.find(i=>i.id===id);
+  if(it) it[field] = val;
+}
+
+function toggleEater(id, name) {
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  it.eaters = it.eaters.includes(name) ? it.eaters.filter(e=>e!==name) : [...it.eaters, name];
+  renderMenu();
+}
+
+function selectAllEaters(id) {
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  it.eaters = it.eaters.length===friends.length ? [] : [...friends];
+  renderMenu();
+}
+
+function renderMenu() {
+  const el = document.getElementById('menuList');
+  if (!items.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🍜</div><div class="empty-text">กดปุ่มด้านล่างเพื่อเพิ่มรายการ</div></div>';
+    return;
+  }
+  el.innerHTML = items.map(it => {
+    const allSel = friends.length > 0 && it.eaters.length === friends.length;
+    const miniTags = it.eaters.map(f => {
+      const c = fc(f);
+      return `<span class="mini-tag" style="background:${c.bg};color:${c.txt}">${f}</span>`;
+    }).join('');
+
+    const eaterSection = friends.length ? `
+      <div class="menu-eaters-section">
+        <div class="eaters-label">ใครกิน?</div>
+        <div class="eater-chips">
+          <span class="eater-chip all-chip ${allSel?'selected':''}" onclick="selectAllEaters(${it.id})">ทุกคน</span>
+          ${friends.map(f => {
+            const active = it.eaters.includes(f);
+            const c = fc(f);
+            return `<span class="eater-chip ${active?'selected':''}" style="${active?`background:${c.bg};border-color:${c.txt};color:${c.txt}`:''}" onclick="toggleEater(${it.id},'${esc(f)}')">${f}</span>`;
+          }).join('')}
+        </div>
+      </div>` : `<div style="padding:0 14px 12px;font-size:12px;color:var(--text3)">เพิ่มเพื่อนในแท็บ "เพื่อน" ก่อนนะ</div>`;
+
+    return `<div class="menu-item-card">
+      <div class="menu-item-top">
+        <div class="name-with-tags">
+          <input type="text" class="menu-input" id="iname-${it.id}" placeholder="ชื่อเมนู..." value="${it.name}" oninput="syncField(${it.id},'name',this.value)" />
+          ${it.eaters.length ? `<div class="mini-tags">${miniTags}</div>` : ''}
+        </div>
+        <input type="number" class="menu-input price" id="iprice-${it.id}" placeholder="฿ ราคา" value="${it.price}" min="0" inputmode="decimal" oninput="syncField(${it.id},'price',this.value)" />
+        <input type="number" class="menu-input qty" id="iqty-${it.id}" value="${it.qty}" min="1" inputmode="numeric" oninput="syncField(${it.id},'qty',this.value)" />
+        <button class="menu-del" onclick="removeItem(${it.id})">🗑</button>
+      </div>
+      ${eaterSection}
+    </div>`;
+  }).join('');
+}
+
+// CALCULATE
+function calculate() {
+  // sync all input values
+  items.forEach(it => {
+    const n=document.getElementById('iname-'+it.id); if(n) it.name=n.value;
+    const p=document.getElementById('iprice-'+it.id); if(p) it.price=p.value;
+    const q=document.getElementById('iqty-'+it.id); if(q) it.qty=q.value;
+  });
+
+  const servicePct = parseFloat(document.getElementById('serviceCharge').value)||0;
+  const vatPct = parseFloat(document.getElementById('vatPct').value)||0;
+  const discountAmt = parseFloat(document.getElementById('discount').value)||0;
+
+  if (!friends.length) { alert('กรุณาเพิ่มเพื่อนก่อนนะครับ'); switchTab('friends'); return; }
+  if (!items.length) { alert('กรุณาเพิ่มรายการอาหารด้วยนะครับ'); switchTab('menu'); return; }
+
+  const pp = {};
+  friends.forEach(f => pp[f] = {base:0, lines:[]});
+  let subtotal = 0;
+
+  items.forEach(it => {
+    const price = parseFloat(it.price)||0;
+    const qty = parseInt(it.qty)||1;
+    const total = price * qty;
+    subtotal += total;
+    const eaters = it.eaters.length ? it.eaters : friends;
+    const share = total / eaters.length;
+    eaters.forEach(e => {
+      if(pp[e]) {
+        pp[e].base += share;
+        pp[e].lines.push({name: it.name||'(ไม่มีชื่อ)', qty, share, eaters: it.eaters.length ? it.eaters : friends});
+      }
+    });
+  });
+
+  const afterDiscount = Math.max(0, subtotal - discountAmt);
+  const serviceAmt = afterDiscount * (servicePct/100);
+  const vatAmt = (afterDiscount + serviceAmt) * (vatPct/100);
+  const grand = afterDiscount + serviceAmt + vatAmt;
+  const mult = subtotal > 0 ? grand/subtotal : 1;
+
+  // Render result
+  const metaParts = [];
+  if (servicePct > 0) metaParts.push(`Service ${servicePct}% = ฿${Math.round(serviceAmt).toLocaleString('th')}`);
+  if (vatPct > 0) metaParts.push(`VAT ${vatPct}% = ฿${Math.round(vatAmt).toLocaleString('th')}`);
+  if (discountAmt > 0) metaParts.push(`ลด ฿${discountAmt.toLocaleString('th')}`);
+
+  let html = `
+    <div class="total-hero">
+      <div class="total-label">ยอดรวมทั้งหมด</div>
+      <div class="total-amount"><span>฿</span>${Math.round(grand).toLocaleString('th')}</div>
+      ${metaParts.length ? `<div class="total-meta">${metaParts.map(m=>`<div class="total-meta-item">${m}</div>`).join('')}</div>` : ''}
+    </div>
+    <div class="section-label">แต่ละคนจ่ายเท่าไร</div>
+  `;
+
+  html += friends.map((f,i) => {
+    const c = COLORS[i % COLORS.length];
+    const finalAmt = Math.ceil(pp[f].base * mult);
+    const lineCount = pp[f].lines.length;
+    const linesHtml = pp[f].lines.map(l => {
+      const a = Math.round(l.share * mult);
+      const shared = l.eaters.length > 1 ? ` (หาร ${l.eaters.length})` : '';
+      return `<div class="breakdown-item">
+        <div class="breakdown-name">${l.name}${l.qty>1?` ×${l.qty}`:''}${shared}</div>
+        <div class="breakdown-amt">฿${a.toLocaleString('th')}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="person-result-card">
+      <div class="person-result-header" onclick="toggleBreakdown('bd-${i}', this)">
+        <div class="person-result-left">
+          <div class="avatar" style="background:${c.bg};color:${c.txt}">${f.slice(0,2).toUpperCase()}</div>
+          <div>
+            <div style="font-size:15px;font-weight:600">${f}</div>
+            <div class="person-result-items">${lineCount} รายการ</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="person-result-amount">฿${finalAmt.toLocaleString('th')}</div>
+          <div class="chevron">▼</div>
+        </div>
+      </div>
+      <div class="person-menu-breakdown" id="bd-${i}" style="display:none">${linesHtml}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('resultContent').innerHTML = html;
+  switchTab('result');
+}
+
+function toggleBreakdown(id, header) {
+  const el = document.getElementById(id);
+  const ch = header.querySelector('.chevron');
+  if (el.style.display === 'none') { el.style.display='block'; ch.classList.add('open'); }
+  else { el.style.display='none'; ch.classList.remove('open'); }
+}
+
+function resetAll() {
+  if (!confirm('เริ่มใหม่ทั้งหมดเลยไหมครับ?')) return;
+  friends = []; items = []; itemId = 0;
+  renderFriends(); renderMenu();
+  document.getElementById('resultContent').innerHTML = '<div class="empty"><div class="empty-icon">🧾</div><div class="empty-text">กดปุ่ม "คำนวณ" เพื่อดูสรุปค่าใช้จ่าย</div></div>';
+  switchTab('friends');
+}
+
+// Init
+renderFriends();
+renderMenu();
+</script>
+</body>
+</html>
